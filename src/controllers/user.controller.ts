@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { getAllUser, handleCreateUser } from "../services/user.service";
+import { getAllUser, getUserById, handleCreateUser, handleDeleteUser, handleUpdateUser } from "services/user.service";
 import { name } from "ejs";
 
 const getHomePage = async (req: Request, res: Response) => {
@@ -24,6 +24,36 @@ const portCreatePage = async (req: Request, res: Response) => {
 
     return res.redirect("/")
 }
+
+const deleteUser = async (req: Request<{ id: string }>, res: Response) => {
+    const { id } = req.params;
+    if (!id) {
+        return res.status(400).send("Don't id");
+    }
+    await handleDeleteUser(id);
+    return res.redirect("/");
+}
+
+const postUpdateUser = async (req: Request, res: Response) => {
+
+    const { id, fullName, email, address } = req.body;
+    await handleUpdateUser(id, fullName, email, address);
+    return res.redirect("/");
+}
+
+const viewUser = async (req: Request<{ id: string }>, res: Response) => {
+    const { id } = req.params;
+    if (!id) {
+        return res.status(400).send("Don't id");
+    }
+
+    const user = await getUserById(id);
+    return res.render("view-user.ejs", {
+        id: id,
+        user: user
+    })
+}
+
 export {
-    getHomePage, getCreatePage, portCreatePage
+    getHomePage, getCreatePage, portCreatePage, deleteUser, viewUser, postUpdateUser,
 };

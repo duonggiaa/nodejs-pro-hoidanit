@@ -1,6 +1,6 @@
 import express from "express";
 import "dotenv/config";
-import webRoutes from "./routes/web";
+import webRoutes from "routes/web";
 
 
 const app = express()
@@ -13,6 +13,7 @@ app.set('views', __dirname + '/views');
 //config req.body
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 
 // config static files: images/css/js 
 app.use(express.static('public'));
