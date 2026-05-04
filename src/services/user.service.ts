@@ -1,4 +1,6 @@
+import { prisma } from "config/client";
 import { getConnection } from "config/database";
+
 
 const handleCreateUser = async (
     fullName: string,
@@ -6,74 +8,46 @@ const handleCreateUser = async (
     address: string) => {
 
     // insert into database
-    const connection = await getConnection();
 
-    try {
-        const sql = 'INSERT INTO `users`(`name`, `email`,`address`) VALUES (?, ?, ?)';
-        const values = [fullName, email, address];
-        const [result, fields] = await connection.execute(sql, values);
-
-        return result;
-    } catch (err) {
-        console.log(err);
-        return [];
-    }
-
-    //return result
-    console.log("insert a new user:")
+    const newUser = await prisma.user.create({
+        data: {
+            name: fullName,
+            email: email,
+            address: address
+        }
+    })
+    return newUser;
 }
 
 const getAllUser = async () => {
-    const connection = await getConnection();
-    try {
-        const [results, fields] = await connection.query(
-            'SELECT * FROM `users`'
-        );
-
-        return results;
-    } catch (err) {
-        console.log(err);
-        return [];
-    }
+    const users = await prisma.user.findMany();
+    return users;
 }
 
 const getUserById = async (id: string) => {
-    const connection = await getConnection();
-    try {
-        const sql = 'SELECT * FROM `users` WHERE `id` = ? ';
-        const values = [id];
-        const [results, fields] = await connection.execute(sql, values);
-        return results;
-    } catch (err) {
-        console.log(err);
-        return [];
-    }
+    const user = prisma.user.findUnique({
+        where: { id: Number(id) }
+    });
+    return user;
 }
 
 const handleDeleteUser = async (id: string) => {
-    try {
-        const connection = await getConnection();
-        const sql = 'DELETE FROM `users` WHERE `id` = ? ';
-        const values = [id];
-        const [result, fields] = await connection.execute(sql, values);
-        return result;
-    } catch (err) {
-        console.log(err);
-        return [];
-    }
+    const user = prisma.user.delete({
+        where: { id: Number(id) }
+    });
+    return user;
 }
 
 const handleUpdateUser = async (id: string, fullName: string, email: string, address: string) => {
-    try {
-        const connection = await getConnection();
-        const sql = 'UPDATE `users` SET `name` = ?, `email` = ?, `address` = ? WHERE `id` = ? ';
-        const values = [fullName, email, address, id];
-        const [result, fields] = await connection.execute(sql, values);
-        return result;
-    } catch (err) {
-        console.log(err);
-        return [];
-    }
+    const updateUser = await prisma.user.update({
+        where: { id: +id },
+        data: {
+            name: fullName,
+            email: email,
+            address: address
+        }
+    });
+    return updateUser;
 }
 
 export { handleCreateUser, getAllUser, handleDeleteUser, getUserById, handleUpdateUser }

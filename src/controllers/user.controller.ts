@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { getAllUser, getUserById, handleCreateUser, handleDeleteUser, handleUpdateUser } from "services/user.service";
 import { name } from "ejs";
 
+
 const getHomePage = async (req: Request, res: Response) => {
     //get user
     const users = await getAllUser();
@@ -20,7 +21,7 @@ const portCreatePage = async (req: Request, res: Response) => {
     const { fullName, email, address } = req.body;
 
     //handle create user
-    await handleCreateUser(fullName, email, address);
+    const a = await handleCreateUser(fullName, email, address);
 
     return res.redirect("/")
 }
@@ -30,24 +31,22 @@ const deleteUser = async (req: Request<{ id: string }>, res: Response) => {
     if (!id) {
         return res.status(400).send("Don't id");
     }
-    await handleDeleteUser(id);
+    const deleteUser = await handleDeleteUser(id);
     return res.redirect("/");
 }
 
 const postUpdateUser = async (req: Request, res: Response) => {
 
     const { id, fullName, email, address } = req.body;
-    await handleUpdateUser(id, fullName, email, address);
+    const updateUer = await handleUpdateUser(id, fullName, email, address);
     return res.redirect("/");
 }
 
 const viewUser = async (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
-    if (!id) {
-        return res.status(400).send("Don't id");
-    }
 
     const user = await getUserById(id);
+    console.log(user);
     return res.render("view-user.ejs", {
         id: id,
         user: user
